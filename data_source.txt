@@ -1,0 +1,5 @@
+Input: weather_2025.csv
+Source: https://github.com/kens-04/stat386-us-weather-2025/blob/52a717590b39ebb282d97a3752a3c5b413622659/data/processed/weather_2025.csv
+SHA-256: de08e777dc07547c6f5fd3de6afb9bdf007953d88d33d4db22e2e24e4016b1f8
+Weather data: Open-Meteo / Copernicus ERA5, CC BY 4.0.
+The results folder contains summaries made with WeatherLens.

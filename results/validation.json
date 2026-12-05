@@ -1,0 +1,15 @@
+{
+  "valid": true,
+  "errors": [],
+  "rows": 3650,
+  "duplicate_city_dates": 0,
+  "missing_values": {
+    "city": 0,
+    "date": 0,
+    "temp_min_c": 0,
+    "temp_mean_c": 0,
+    "temp_max_c": 0,
+    "precipitation_mm": 0,
+    "wind_max_kmh": 0
+  }
+}

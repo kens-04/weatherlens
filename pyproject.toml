@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "weatherlens-kens04"
+version = "0.1.0"
+description = "Simple summaries of daily weather data for STAT 386"
+requires-python = ">=3.10"
+dependencies = ["pandas>=2.2,<3"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,12 +1,12 @@
 # WeatherLens
 
-Individual STAT 386 final project by Kensho Okamoto.
+My individual STAT 386 final project. - Kensho Okamoto
 
-This is the midpoint version of a small Python package for comparing daily weather data. It currently loads, checks, filters, and summarizes data. Plotting functions and the final report are still in progress.
+This package helps compare daily weather data. The basic functions work. The plotting functions and final report are not finished yet.
 
-## Install and try it
+## Setup
 
-Requires Python 3.10 or newer. From this repository:
+Use Python 3.10 or newer. From this folder:
 
 ```sh
 python -m venv .venv
@@ -15,38 +15,40 @@ python -m pip install .
 python -m unittest discover -s tests -v
 ```
 
+Get `data/processed/weather_2025.csv` from my [weather data repo](https://github.com/kens-04/stat386-us-weather-2025/tree/52a717590b39ebb282d97a3752a3c5b413622659). The package does not download it for you.
+
 ```python
 from weatherlens import load_weather_data, filter_weather, summarize_city_weather
 
 data = load_weather_data("weather_2025.csv")
-selected = filter_weather(data, cities=["Chicago", "Miami"], season="Summer")
-print(summarize_city_weather(selected))
+summer = filter_weather(data, cities=["Chicago", "Miami"], season="Summer")
+print(summarize_city_weather(summer))
 ```
 
-The full data and collection scripts are in my separate [data acquisition repository](https://github.com/kens-04/stat386-us-weather-2025/tree/52a717590b39ebb282d97a3752a3c5b413622659). Use its `data/processed/weather_2025.csv` file. The package does not download data automatically.
+To make all the summary tables:
 
 ```sh
 python examples/analyze_2025.py /path/to/weather_2025.csv
 ```
 
-## Functions
+## What works
 
-- `load_weather_data(path)`: read a CSV and add date-related columns, temperature range, and wet-day indicator.
-- `validate_weather_data(data)`: report missing values, duplicate city-dates, invalid dates, nonnumeric or infinite measurements, negative rainfall/wind, and inconsistent temperatures.
-- `filter_weather(data, cities=None, start=None, end=None, season=None)`: select cities, inclusive dates, or a season.
-- `summarize_city_weather(data)`: summarize the supplied period for each city.
-- `compare_seasons(data)`: summarize each city, year, and season.
+- `load_weather_data(path)`: load the CSV and add month, season, temperature range, and wet days.
+- `validate_weather_data(data)`: check missing values, repeated city-dates, bad dates, and invalid measurements.
+- `filter_weather(data, cities=None, start=None, end=None, season=None)`: select cities or dates. The start and end dates are included.
+- `summarize_city_weather(data)`: get a table for each city.
+- `compare_seasons(data)`: get a table for each city, year, and season.
 
-Required columns: `city`, `date`, `temp_min_c`, `temp_mean_c`, `temp_max_c`, `precipitation_mm`, and `wind_max_kmh`. Dates use YYYY-MM-DD. Units must already be Celsius, millimeters, and km/h. Automatic unit conversion is not implemented.
+Required columns: `city`, `date`, `temp_min_c`, `temp_mean_c`, `temp_max_c`, `precipitation_mm`, `wind_max_kmh`. Dates use YYYY-MM-DD. Units must already be C, mm, and km/h.
 
-Missing measurements are preserved. Summary means skip missing values and include observation counts. Unknown precipitation is not counted as a dry day, and an entirely missing precipitation group has a missing total. Invalid records raise an error rather than being silently deleted. Empty selections are returned by filtering; summarizing an empty dataset raises an error.
+Missing measurements stay missing. The tables show how many values were used. A wet day means at least 1 mm of rain or snow water. Missing rain does not count as a dry day. If all rain values are missing, the total also stays missing. Bad records cause an error; they are not silently removed.
 
-Winter combines January, February, and December within the same calendar year. Totals describe available observations and are not estimates for unrecorded days. City summaries combine all supplied years unless filtered first. Plotting and checks for missing calendar dates are planned next.
+Winter means Jan, Feb, and Dec in the same year. Totals only cover the available days. City summaries use all the supplied years, so filter dates first if needed. Empty filters return no rows; summaries of empty data raise an error.
 
-## Data and next steps
+## Data and work left
 
-The example uses 3,650 city-days from ten U.S. cities in 2025. [Open-Meteo](https://open-meteo.com/) supplied the Copernicus ERA5 weather estimates under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The files in `results/` are new summaries of that dataset. These are modeled values at selected locations, not direct station measurements or evidence of long-term climate trends.
+The example has 3,650 days across ten cities in 2025. Data: [Open-Meteo](https://open-meteo.com/) / Copernicus ERA5, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). `results/` contains tables made with this package. The weather values come from a model. One year does not show a long-term climate trend.
 
-Remaining work: three plotting functions, more tests for incomplete date coverage, a complete example analysis, and the final report/presentation. See `report_outline.md` for the current report notes.
+Next: add three plots, check missing dates more carefully, and finish the example and report. Current notes are in `report_outline.md`.
 
-Packaging reference: [Python Packaging User Guide](https://packaging.python.org/en/latest/tutorials/packaging-projects/).
+Setup reference: [Python Packaging User Guide](https://packaging.python.org/en/latest/tutorials/packaging-projects/).
