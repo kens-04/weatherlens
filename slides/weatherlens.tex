@@ -1,0 +1,150 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{booktabs}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\setbeamercolor{structure}{fg=blue!45!black}
+\setbeamerfont{frametitle}{series=\bfseries}
+\title{Which city was wetter in 2025?}
+\subtitle{A WeatherLens comparison of Seattle and Miami}
+\author{Kensho Okamoto}
+\institute{STAT 386}
+\date{December 16, 2026}
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}{What would you check before a summer trip?}
+How often did it rain, and how much water fell?
+\medskip
+
+I used one local day per city from Open-Meteo's ERA5 data.
+\begin{itemize}
+\item Ten U.S. cities, 365 days each, 3,650 rows in all
+\item City and state checked before matching each weather file
+\item No missing days, repeated dates or missing measurements
+\end{itemize}
+\medskip
+I started with the same rule for every city. A wet day had at least 1 mm of precipitation, including the water in snow.
+\end{frame}
+
+\begin{frame}{Seattle had more water. Miami had more wet days.}
+\centering
+\includegraphics[height=5.35cm]{../figures/precipitation.png}
+
+Seattle received 55.2 mm more. Miami had 12 more days with at least 1 mm.
+\end{frame}
+
+\begin{frame}[fragile]{Change one number in WeatherLens}
+\begin{verbatim}
+import weatherlens as wl
+data = wl.load_weather_data("data/weather_2025.csv")
+pair = wl.filter_weather(data, cities=["Seattle", "Miami"])
+print(wl.wet_days(pair, threshold=5))
+\end{verbatim}
+\medskip
+\centering
+\begin{tabular}{lrr}
+\toprule
+Cutoff & Miami & Seattle\\
+\midrule
+1 mm & 160 days & 148 days\\
+5 mm & 73 days & 82 days\\
+10 mm & 36 days & 49 days\\
+20 mm & 14 days & 13 days\\
+\bottomrule
+\end{tabular}
+
+\medskip
+\href{https://kens-04.github.io/weatherlens/app.html}{\beamergotobutton{Try the Streamlit app}}
+\end{frame}
+
+\begin{frame}{Which days explain the difference?}
+\begin{columns}[T]
+\column{.50\textwidth}
+\begin{tabular}{lrr}
+\toprule
+Daily amount & Miami & Seattle\\
+\midrule
+Under 1 mm & 29.5 & 22.6\\
+1 to under 5 & 209.6 & 158.0\\
+5 to under 10 & 265.8 & 237.4\\
+10 to under 20 & 296.5 & 501.1\\
+20 or more & 446.7 & 384.2\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\small Total precipitation in mm for each range.
+\column{.46\textwidth}
+Seattle led in only one range.
+
+\medskip
+It had 36 days with 10 to under 20 mm. Miami had 22.
+
+\medskip
+That gave Seattle 204.6 mm more in this range. Miami led by 149.4 mm in the other ranges combined.
+\end{columns}
+\end{frame}
+
+\begin{frame}{Summer and winter gave different answers}
+\centering
+\begin{tabular}{lrr}
+\toprule
+Days with at least 1 mm & Miami & Seattle\\
+\midrule
+Summer (92 days) & 60 & 12\\
+Winter (90 days) & 22 & 50\\
+\bottomrule
+\end{tabular}
+
+\bigskip
+\begin{minipage}{.87\textwidth}
+For a summer trip, Seattle had fewer wet days. In winter, Miami had fewer.
+
+\medskip
+Summer covers June through August. Winter combines January, February and December of 2025.
+\end{minipage}
+\end{frame}
+
+\begin{frame}{Chicago had a larger temperature change than Miami}
+\centering
+\includegraphics[height=5.1cm]{../figures/temperature.png}
+
+The summer and winter means were 25.99$^\circ$C apart in Chicago and 6.52$^\circ$C apart in Miami.
+\end{frame}
+
+\begin{frame}{Chicago and Boston were close on wind speed}
+\centering
+\includegraphics[height=5.1cm]{../figures/wind.png}
+
+The gap was only 0.12 km/h. Each bar averages the highest wind speed on each day.
+\end{frame}
+
+\begin{frame}{What I would check next}
+Seattle had more precipitation overall. Miami had more wet days at 1 mm, but Seattle had more at 5 mm.
+
+\bigskip
+\begin{itemize}
+\item One year cannot tell us what usually happens. I would repeat this for several years.
+\item A grid estimate can miss a local storm. I would compare it with nearby weather stations.
+\item Daily totals miss the time of day. For a trip, I would check how often it rained during daylight.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Sources and project files}
+\small
+Open-Meteo, \href{https://open-meteo.com/en/docs/historical-weather-api}{\underline{Historical Weather API}}. Copernicus ERA5 estimates for 2025.\\
+Open-Meteo, \href{https://open-meteo.com/en/docs/geocoding-api}{\underline{Geocoding API}}. City data from GeoNames.\\
+Data accessed November 6, 2026. Charts and tables use the combined daily files under \href{https://creativecommons.org/licenses/by/4.0/}{\underline{CC BY 4.0}}.
+
+\bigskip
+K. Okamoto, U.S. weather data and collection code, 2026.\\
+\url{https://github.com/kens-04/stat386-us-weather-2025}
+
+\medskip
+K. Okamoto, WeatherLens, 2026.\\
+\url{https://kens-04.github.io/weatherlens/}\\
+\url{https://github.com/kens-04/weatherlens}
+\end{frame}
+\end{document}
