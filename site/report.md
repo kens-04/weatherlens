@@ -86,3 +86,7 @@ ERA5 combines a weather model with observations. A grid point can miss a local s
 - [Streamlit](https://docs.streamlit.io/) and [Stlite](https://stlite.net/) for the browser app
 
 Kensho Okamoto is the only project member. My work covers the question, data collection, package, tests, comparisons, app, report and website.
+
+## AI assistance
+
+I used AI to help write the Python code, run the analysis, and draft the report, app, website and slides. Checks included rebuilding the CSV from the saved files, comparing the tables with the original data, running 16 tests and trying the published app. The tutorial also ran in a fresh Python environment.
