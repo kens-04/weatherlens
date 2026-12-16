@@ -5,3 +5,10 @@ __pycache__/
 build/
 dist/
 .DS_Store
+.pytest_cache/
+*.aux
+*.log
+*.nav
+*.out
+*.snm
+*.toc

@@ -1,4 +1,16 @@
 {
+  "missing_dates": {
+    "Boston": 0,
+    "Chicago": 0,
+    "Denver": 0,
+    "Los Angeles": 0,
+    "Miami": 0,
+    "New York": 0,
+    "Phoenix": 0,
+    "Provo": 0,
+    "Salt Lake City": 0,
+    "Seattle": 0
+  },
   "valid": true,
   "errors": [],
   "rows": 3650,

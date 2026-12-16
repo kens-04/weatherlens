@@ -16,7 +16,17 @@ SEASONS = {
 
 
 def validate_weather_data(data):
-    """Return errors and missing counts without changing the data."""
+    """Check one row per city and local day. Allow missing measurements.
+
+    Args:
+        data (pandas.DataFrame): Daily weather in C, mm and km/h.
+
+    Returns:
+        dict: Validity, errors, missing counts and gaps within each city's dates.
+
+    Example:
+        validate_weather_data(data)["valid"]
+    """
     errors = []
     missing_columns = [c for c in REQUIRED if c not in data.columns]
     if missing_columns:
@@ -51,7 +61,13 @@ def validate_weather_data(data):
         if (numeric[low] > numeric[high]).any():
             errors.append(f"{low} exceeds {high}.")
 
+    gaps = {}
+    for name, group in keys.dropna().groupby("city"):
+        days = group["date"]
+        gaps[name] = (days.max() - days.min()).days + 1 - days.nunique()
+
     return {
+        "missing_dates": gaps,
         "valid": not errors,
         "errors": errors,
         "rows": len(data),
@@ -61,6 +77,7 @@ def validate_weather_data(data):
 
 
 def _prepare(data):
+    """Check and copy a daily DataFrame before deriving its weather fields."""
     result = validate_weather_data(data)
     if not result["valid"]:
         raise ValueError(" ".join(result["errors"]))
@@ -78,12 +95,36 @@ def _prepare(data):
 
 
 def load_weather_data(path):
-    """Load a CSV with temperatures in C, precipitation in mm, and wind in km/h."""
+    """Read a weather CSV and calculate daily fields.
+
+    Args:
+        path (str or Path): CSV path with local dates and metric units.
+
+    Returns:
+        pandas.DataFrame: Sorted days with year, month, season, range and wet day.
+
+    Example:
+        data = load_weather_data("data/weather_2025.csv")
+    """
     return _prepare(pd.read_csv(Path(path)))
 
 
 def filter_weather(data, cities=None, start=None, end=None, season=None):
-    """Filter by city, inclusive dates, or season."""
+    """Select days using any combination of filters.
+
+    Args:
+        data (pandas.DataFrame): Daily weather records.
+        cities (str or list, optional): Exact city names. Default None keeps all.
+        start (str or date, optional): First date, inclusive. Default None.
+        end (str or date, optional): Last date, inclusive. Default None.
+        season (str, optional): Winter, Spring, Summer or Fall. Default None.
+
+    Returns:
+        pandas.DataFrame: Matching rows, possibly empty.
+
+    Example:
+        filter_weather(data, cities="Seattle", season="Summer")
+    """
     data = _prepare(data)
     if start is not None and end is not None and pd.Timestamp(start) > pd.Timestamp(end):
         raise ValueError("start must be before or equal to end.")
@@ -100,29 +141,3 @@ def filter_weather(data, cities=None, start=None, end=None, season=None):
     if season is not None:
         data = data[data["season"] == season]
     return data.reset_index(drop=True)
-
-
-def _summarize(data, groups):
-    result = data.groupby(groups).agg(
-        days=("date", "size"),
-        temperature_days=("temp_mean_c", "count"),
-        precipitation_days=("precipitation_mm", "count"),
-        wind_days=("wind_max_kmh", "count"),
-        mean_temp_c=("temp_mean_c", "mean"),
-        precipitation_mm=("precipitation_mm", lambda x: x.sum(min_count=1)),
-        wet_days=("wet_day", lambda x: x.sum(min_count=1)),
-        wet_day_fraction=("wet_day", "mean"),
-        mean_daily_max_wind_kmh=("wind_max_kmh", "mean"),
-        mean_diurnal_range_c=("diurnal_range_c", "mean"),
-    )
-    return result.reset_index()
-
-
-def summarize_city_weather(data):
-    """Summarize the available dates for each city."""
-    return _summarize(_prepare(data), ["city"])
-
-
-def compare_seasons(data):
-    """Summarize city/year/season; winter is Jan, Feb, and Dec of that year."""
-    return _summarize(_prepare(data), ["city", "year", "season"])

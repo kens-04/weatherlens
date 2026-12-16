@@ -1,0 +1,11 @@
+city,band_mm,days,total_mm
+Miami,under 1,205,29.5
+Miami,1 to <5,87,209.6
+Miami,5 to <10,37,265.8
+Miami,10 to <20,22,296.5
+Miami,20 or more,14,446.7
+Seattle,under 1,217,22.6
+Seattle,1 to <5,66,158.0
+Seattle,5 to <10,33,237.4
+Seattle,10 to <20,36,501.1
+Seattle,20 or more,13,384.2
