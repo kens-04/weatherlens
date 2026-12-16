@@ -1,54 +1,65 @@
 # WeatherLens
 
-My individual STAT 386 final project. - Kensho Okamoto
+Kensho Okamoto · STAT 386 · Individual final project
 
-This package helps compare daily weather data. The basic functions work. The plotting functions and final report are not finished yet.
+[Project website](https://kens-04.github.io/weatherlens/) · [Report](https://kens-04.github.io/weatherlens/report.html) · [Package docs](https://kens-04.github.io/weatherlens/reference.html) · [Tutorial](https://kens-04.github.io/weatherlens/tutorial.html) · [Streamlit app](https://kens-04.github.io/weatherlens/app.html)
 
-## Setup
+Which city was wetter in 2025? Seattle had 55.2 mm more precipitation than Miami. Miami had 12 more days at 1 mm or above. Change the cutoff to 5 mm and Seattle had 9 more days. The package also compares temperature and wind for ten U.S. cities.
 
-Use Python 3.10 or newer. From this folder:
+## Install
 
-```sh
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install .
-python -m unittest discover -s tests -v
-```
+With Git and [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, run the following commands.
 
-Get `data/processed/weather_2025.csv` from my [weather data repo](https://github.com/kens-04/stat386-us-weather-2025/tree/52a717590b39ebb282d97a3752a3c5b413622659). The package does not download it for you.
+~~~sh
+git clone https://github.com/kens-04/weatherlens.git
+cd weatherlens
+uv sync --locked --python 3.12
+uv run --locked python site/tutorial.py
+uv run --locked pytest -q
+uv run --locked streamlit run app.py
+~~~
 
-```python
-from weatherlens import load_weather_data, filter_weather, summarize_city_weather
+Stop the app with Ctrl+C. The shared version runs the same Python app on GitHub Pages with [Stlite](https://stlite.net/). The first visit downloads Python into your browser.
 
-data = load_weather_data("weather_2025.csv")
-summer = filter_weather(data, cities=["Chicago", "Miami"], season="Summer")
-print(summarize_city_weather(summer))
-```
+To install just the package in your own Python environment, use Python 3.11 or newer and run `python -m pip install git+https://github.com/kens-04/weatherlens.git`. Download the [CSV](https://kens-04.github.io/weatherlens/data/weather_2025.csv) separately if you have not cloned the project.
 
-To make all the summary tables:
+~~~python
+import weatherlens as wl
 
-```sh
-python examples/analyze_2025.py /path/to/weather_2025.csv
-```
+data = wl.load_weather_data("data/weather_2025.csv")
+pair = wl.filter_weather(data, cities=["Seattle", "Miami"])
+print(wl.wet_days(pair, threshold=5))
+~~~
 
-## What works
+## Reproduce the results
 
-- `load_weather_data(path)`: load the CSV and add month, season, temperature range, and wet days.
-- `validate_weather_data(data)`: check missing values, repeated city-dates, bad dates, and invalid measurements.
-- `filter_weather(data, cities=None, start=None, end=None, season=None)`: select cities or dates. The start and end dates are included.
-- `summarize_city_weather(data)`: get a table for each city.
-- `compare_seasons(data)`: get a table for each city, year, and season.
+The ready-to-use [daily data](data/weather_2025.csv) have 3,650 rows and 15 columns. See the [data dictionary](data/README.md) for units and assumptions. To start with the original JSON, run these commands from the WeatherLens folder. The checkout fixes the input to the files used here.
 
-Required columns: `city`, `date`, `temp_min_c`, `temp_mean_c`, `temp_max_c`, `precipitation_mm`, `wind_max_kmh`. Dates use YYYY-MM-DD. Units must already be C, mm, and km/h.
+~~~sh
+git clone https://github.com/kens-04/stat386-us-weather-2025.git ../weather-source
+git -C ../weather-source checkout 52a717590b39ebb282d97a3752a3c5b413622659
+uv run --locked python scripts/clean_data.py ../weather-source/data/raw
+~~~
 
-Missing measurements stay missing. The tables show how many values were used. A wet day means at least 1 mm of rain or snow water. Missing rain does not count as a dry day. If all rain values are missing, the total also stays missing. Bad records cause an error; they are not silently removed.
+Run these with either the included or rebuilt CSV.
 
-Winter means Jan, Feb, and Dec in the same year. Totals only cover the available days. City summaries use all the supplied years, so filter dates first if needed. Empty filters return no rows; summaries of empty data raise an error.
+~~~sh
+uv run --locked python examples/analyze_2025.py
+uv run --locked python scripts/build_site.py
+~~~
 
-## Data and work left
+The first command saves tables to [results](results) and charts to [figures](figures). The second runs the tutorial and builds the HTML pages from [site](site). No login, API key or environment variables are needed. To rebuild the extra PDFs with Tectonic, run `tectonic paper/weatherlens.tex` and `tectonic slides/weatherlens.tex` from this folder after making the plots.
 
-The example has 3,650 days across ten cities in 2025. Data: [Open-Meteo](https://open-meteo.com/) / Copernicus ERA5, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). `results/` contains tables made with this package. The weather values come from a model. One year does not show a long-term climate trend.
+## Files
 
-Next: add three plots, check missing dates more carefully, and finish the example and report. Current notes are in `report_outline.md`.
+- [src/weatherlens](src/weatherlens) has the cleaning, analysis and plotting functions.
+- [app.py](app.py) lets you choose cities, a season and a wet-day cutoff. [app.html](app.html) runs it in the browser.
+- [tests](tests) covers missing data, dates, city comparisons, plots and app controls.
+- [Paper](paper/weatherlens.pdf) and [slides](slides/weatherlens.pdf) include their LaTeX sources in the same folders.
+- The install settings are in pyproject.toml. The setup.py entry point reads them. uv.lock includes the app, tests and site tools. The pip alternative is `python -m pip install -r requirements.txt`.
 
-Setup reference: [Python Packaging User Guide](https://packaging.python.org/en/latest/tutorials/packaging-projects/).
+## Sources
+
+I collected the [raw weather and location files](https://github.com/kens-04/stat386-us-weather-2025/tree/52a717590b39ebb282d97a3752a3c5b413622659/data/raw) on November 6, 2026 for my [earlier project](https://kens-04.github.io/data-acquisition-weather-2025.html). Here is the [collection script](https://github.com/kens-04/stat386-us-weather-2025/blob/52a717590b39ebb282d97a3752a3c5b413622659/scripts/collect.py). I added reusable functions, tests, a cutoff and season comparison, new plots, the app and the website for this project.
+
+Weather data by [Open-Meteo](https://open-meteo.com/en/docs/historical-weather-api) using Copernicus ERA5. Locations by [GeoNames](https://www.geonames.org/). I combined the files, added fields, summarized days and drew the charts under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The data are model estimates for selected locations in one year.

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Report | 2025 U.S. weather</title>
+<link rel="stylesheet" href="site/style.css">
+</head>
+<body>
+<nav><a href="index.html">WeatherLens</a>
+<a href="report.html" aria-current="page">Report</a>
+<a href="tutorial.html">Tutorial</a>
+<a href="reference.html">Functions</a>
+<a href="app.html">Streamlit app</a>
+</nav>
+<main><h1 id="how-wet-was-seattle-compared-with-miami-in-2025">How wet was Seattle compared with Miami in 2025?</h1>
+<p class="by">Kensho Okamoto · STAT 386 · December 16, 2026</p>
+
+<h2 id="abstract">Abstract</h2>
+<p>I compared daily weather in ten U.S. cities. Seattle had the most precipitation, but Miami had the most days with at least 1 mm. At 5 mm, Seattle took the lead. One reason was the number of days with 10 to 20 mm in Seattle. The time of year also matters. Seattle had 12 wet days in summer and Miami had 60. I used the same data to compare temperature and wind.</p>
+<p><strong>Keywords</strong> — daily weather, wet days, seasonal change, Python</p>
+<h2 id="why-compare-these-cities">Why compare these cities?</h2>
+<p>If I were planning a summer trip, I would want to know how often I might need to change my plans. A yearly total tells me how much water fell. It says little about how often it fell in June, July or August.</p>
+<p>My first question was how temperature, precipitation and wind varied across ten cities. In my <a href="https://kens-04.github.io/data-acquisition-weather-2025.html">earlier weather project</a>, I saw that Seattle and Miami led on different measures. That raised a second question. Would the answer change if I counted only days with more rain, or looked at one season?</p>
+<h2 id="data-and-methods">Data and methods</h2>
+<p>I used the <a href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo Historical Weather API</a> and its ERA5 model for all ten cities. I collected the files on November 6, 2026. One row covers one city on one local date in 2025. There are 3,650 rows and 15 columns in the <a href="data/weather_2025.csv">CSV</a>. I included Provo and Salt Lake City in Utah and eight other cities to compare different parts of the country. I chose the cities, so the results apply only to this set.</p>
+<p>I first checked each U.S. city and state with the <a href="https://open-meteo.com/en/docs/geocoding-api">Geocoding API</a>. I used its coordinates and time zone to request the weather. I paired each saved weather file with its location by name, checked the units, and joined the ten tables by stacking their rows. I kept the daily high, low, mean, total precipitation and highest wind speed. I added the month, season, daily temperature range and a wet-day flag.</p>
+<p>The cleaning script checks the saved files against their original checksums. It checks that every city has all 365 dates once, that the low is at most the mean and the mean is at most the high, and that precipitation and wind are never negative. All 3,650 rows passed. No values needed to be filled in or removed. The package reports gaps between dates on other files. For a missing precipitation value, it leaves that day out of the wet-day count and the number of known days.</p>
+<p>I used pandas to group the daily rows, NumPy to check cutoffs and Matplotlib to draw the figures. WeatherLens divides the number of days at or above a cutoff by the days with known amounts. Each full-year comparison here uses 365 days. A total adds all days, even those below the cutoff. Precipitation includes the water in snow. Each daily mean temperature gets equal weight. For wind, I averaged the highest speed at 10 m on each day.</p>
+<p>My earlier work supplied the raw files and the first city comparisons. For WeatherLens I built functions that work on other files with the same columns. I also checked four wet-day cutoffs, broke the totals into ranges, compared seasons and added an <a href="app.html">interactive app</a>. The <a href="https://github.com/kens-04/weatherlens#reproduce-the-results">reproduction steps</a> start with the saved raw files.</p>
+<h2 id="more-wet-days-or-more-water">More wet days or more water?</h2>
+<figure><img src="figures/precipitation.png" alt="Seattle leads annual precipitation with 1,303.3 mm. Miami leads the share of days with at least 1 mm at 43.8 percent."><figcaption>Figure 1. The two charts use the same city order. Each bar covers the full year.</figcaption></figure>
+
+<p>Seattle received 1,303.3 mm, about 55 mm more than Miami. Miami had 160 wet days at the 1 mm cutoff, compared with 148 in Seattle. The difference was about 3.3 percentage points. Los Angeles and Phoenix give another example. Los Angeles had three fewer wet days but more than twice as much precipitation.</p>
+<h3 id="what-changes-when-the-cutoff-goes-up">What changes when the cutoff goes up?</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Minimum per day</th>
+<th style="text-align: right;">Miami</th>
+<th style="text-align: right;">Seattle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 mm</td>
+<td style="text-align: right;">160</td>
+<td style="text-align: right;">148</td>
+</tr>
+<tr>
+<td>5 mm</td>
+<td style="text-align: right;">73</td>
+<td style="text-align: right;">82</td>
+</tr>
+<tr>
+<td>10 mm</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">49</td>
+</tr>
+<tr>
+<td>20 mm</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">13</td>
+</tr>
+</tbody>
+</table></div>
+<p>Miami had 87 days with at least 1 mm but less than 5 mm. Seattle had 66. Removing these lighter days takes away 21 more days from Miami than from Seattle. That turns Miami's 12-day lead into a 9-day lead for Seattle.</p>
+<p>I also put each day in just one range to see where the extra water came from.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Daily amount</th>
+<th style="text-align: right;">Miami total (mm)</th>
+<th style="text-align: right;">Seattle total (mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Under 1 mm</td>
+<td style="text-align: right;">29.5</td>
+<td style="text-align: right;">22.6</td>
+</tr>
+<tr>
+<td>1 to under 5 mm</td>
+<td style="text-align: right;">209.6</td>
+<td style="text-align: right;">158.0</td>
+</tr>
+<tr>
+<td>5 to under 10 mm</td>
+<td style="text-align: right;">265.8</td>
+<td style="text-align: right;">237.4</td>
+</tr>
+<tr>
+<td>10 to under 20 mm</td>
+<td style="text-align: right;">296.5</td>
+<td style="text-align: right;">501.1</td>
+</tr>
+<tr>
+<td>20 mm or more</td>
+<td style="text-align: right;">446.7</td>
+<td style="text-align: right;">384.2</td>
+</tr>
+</tbody>
+</table></div>
+<p>Seattle led in only one row. It had 36 days in the 10 to under 20 mm range, while Miami had 22. Those days gave Seattle a 204.6 mm lead in that range. Miami led by a combined 149.4 mm in the other four ranges. That leaves 55.2 mm for Seattle over the year. Looking only at the heaviest days would miss the reason for the gap.</p>
+<h3 id="the-season-changes-the-answer-too">The season changes the answer too</h3>
+<p>In June through August, Miami had 60 wet days out of 92 (65.2%) and Seattle had 12 (13.0%). In the 90 winter days, Seattle had 50 and Miami had 22. Both comparisons use 1 mm. Winter here combines January, February and December of 2025. It does not describe one continuous winter.</p>
+<p>For a summer trip in 2025, Seattle had fewer days with measurable rain by this rule. A daily total cannot tell me whether it rained all afternoon or only for a few minutes at night.</p>
+<h2 id="temperature-and-wind">Temperature and wind</h2>
+<figure><img src="figures/temperature.png" alt="Monthly mean temperatures for Chicago, Miami, Provo and Seattle. Chicago and Provo change much more across the year than Miami."><figcaption>Figure 2. Four cities keep the lines easy to follow. Each point averages daily means for that month in 2025.</figcaption></figure>
+
+<p>Miami had the highest annual mean temperature (25.13°C), and Boston had the lowest (10.70°C). Chicago's mean rose from −2.94°C in winter to 23.05°C in summer. The gap was 25.99°C, compared with 6.52°C in Miami. Provo also had a large gap of 25.24°C. Even though Chicago and Provo had very cold winter days, their July averages were close to Miami's compared with January.</p>
+<figure><img src="figures/wind.png" alt="Chicago and Boston have similar mean daily maximum wind speeds above 21 km/h. Provo has the lowest at 9.95 km/h."><figcaption>Figure 3. Each bar averages 365 daily maximum wind speeds. It does not show gusts.</figcaption></figure>
+
+<p>Chicago led at 21.54 km/h, just ahead of Boston at 21.42 km/h. The gap of 0.12 km/h is small compared with the gap between Chicago and Provo (9.95 km/h in Provo). I would describe Chicago and Boston as close in this sample. The order alone makes the difference sound larger than it is.</p>
+<h2 id="limits-and-next-steps">Limits and next steps</h2>
+<p>The answer to “which city was wetter?” depends on the question. Seattle received more water. Miami had more days with at least 1 mm, especially in summer. At 5 or 10 mm Seattle had more days. At 20 mm the two cities were only one day apart.</p>
+<p>ERA5 combines a weather model with observations. A grid point can miss a local storm, and nearby mountains or the coast can affect how well it represents a city. A small change near a cutoff can move a day from one group to another. These comparisons describe one year and cannot explain why the differences occurred. Days in the same storm may also be related. I would repeat this analysis across several years and compare nearby stations before using it for a future trip. Hourly data would help answer how often rain affected daytime plans.</p>
+<h2 id="sources-and-contributions">Sources and contributions</h2>
+<p><a href="https://open-meteo.com/">Open-Meteo</a> supplied weather estimates from Copernicus ERA5 and city information from <a href="https://www.geonames.org/">GeoNames</a>. I used the free API for this class project under its <a href="https://open-meteo.com/en/terms">terms</a>. The <a href="https://open-meteo.com/en/licence">data license</a> allows sharing with credit under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. I combined, renamed and summarized public weather data. No personal records were collected.</p>
+<ul>
+<li><a href="https://github.com/kens-04/stat386-us-weather-2025/tree/52a717590b39ebb282d97a3752a3c5b413622659/data/raw">Raw files, dates and request details</a></li>
+<li><a href="https://github.com/kens-04/weatherlens/tree/main/data">Data dictionary</a> and <a href="https://github.com/kens-04/weatherlens/tree/main/results">full results</a></li>
+<li><a href="https://docs.streamlit.io/">Streamlit</a> and <a href="https://stlite.net/">Stlite</a> for the browser app</li>
+</ul>
+<p>Kensho Okamoto is the only project member. My work covers the question, data collection, package, tests, comparisons, app, report and website.</p></main>
+<footer>Weather data by <a href="https://open-meteo.com/">Open-Meteo</a> / Copernicus ERA5
+ · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+ · <a href="https://github.com/kens-04/weatherlens">GitHub</a></footer>
+</body>
+</html>

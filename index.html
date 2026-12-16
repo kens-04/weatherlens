@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WeatherLens | 2025 U.S. weather</title>
+<link rel="stylesheet" href="site/style.css">
+</head>
+<body>
+<nav><a href="index.html" aria-current="page">WeatherLens</a>
+<a href="report.html">Report</a>
+<a href="tutorial.html">Tutorial</a>
+<a href="reference.html">Functions</a>
+<a href="app.html">Streamlit app</a>
+</nav>
+<main><h1 id="which-city-was-wetter-in-2025">Which city was wetter in 2025?</h1>
+<p class="by">WeatherLens · Kensho Okamoto · STAT 386</p>
+
+<p>Seattle got 55.2 mm more precipitation than Miami. But Miami had 12 more wet days. Which city would you pick for a trip if you wanted to stay dry?</p>
+<p>I used daily weather data from ten U.S. cities to see how the answer changes with the time of year and the amount of rain you care about. I also compared temperature and wind.</p>
+<p><a class="app" href="app.html">Try the Streamlit app</a></p>
+<h2 id="what-counts-as-a-wet-day">What counts as a wet day?</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Daily precipitation</th>
+<th style="text-align: right;">Miami</th>
+<th style="text-align: right;">Seattle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>At least 1 mm</td>
+<td style="text-align: right;">160 days</td>
+<td style="text-align: right;">148 days</td>
+</tr>
+<tr>
+<td>At least 5 mm</td>
+<td style="text-align: right;">73 days</td>
+<td style="text-align: right;">82 days</td>
+</tr>
+<tr>
+<td>At least 10 mm</td>
+<td style="text-align: right;">36 days</td>
+<td style="text-align: right;">49 days</td>
+</tr>
+<tr>
+<td>At least 20 mm</td>
+<td style="text-align: right;">14 days</td>
+<td style="text-align: right;">13 days</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both cities have 365 days of data. Each row uses a different cutoff. A day with 20 mm counts in all four rows.</p>
+<p><a href="report.html">Read the report</a> to see where the difference comes from. You can also <a href="tutorial.html">follow the Python tutorial</a> or <a href="reference.html">look up the functions</a>.</p>
+<h2 id="project-files">Project files</h2>
+<ul>
+<li><a href="data/weather_2025.csv">Download the daily CSV</a> · <a href="https://github.com/kens-04/weatherlens/tree/main/data">Column guide and raw data</a></li>
+<li><a href="https://github.com/kens-04/weatherlens">GitHub repository</a> · <a href="https://github.com/kens-04/weatherlens/tree/main/results">Summary tables</a></li>
+<li><a href="paper/weatherlens.pdf">Paper (PDF)</a> · <a href="slides/weatherlens.pdf">Presentation (PDF)</a></li>
+</ul></main>
+<footer>Weather data by <a href="https://open-meteo.com/">Open-Meteo</a> / Copernicus ERA5
+ · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+ · <a href="https://github.com/kens-04/weatherlens">GitHub</a></footer>
+</body>
+</html>

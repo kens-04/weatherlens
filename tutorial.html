@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tutorial | 2025 U.S. weather</title>
+<link rel="stylesheet" href="site/style.css">
+</head>
+<body>
+<nav><a href="index.html">WeatherLens</a>
+<a href="report.html">Report</a>
+<a href="tutorial.html" aria-current="page">Tutorial</a>
+<a href="reference.html">Functions</a>
+<a href="app.html">Streamlit app</a>
+</nav>
+<main><h1 id="count-wet-days-in-two-cities">Count wet days in two cities</h1>
+<p>Would you get the same answer if you counted only days with at least 5 mm? You can check this in a few lines of Python.</p>
+<h2 id="1-set-up-the-project">1. Set up the project</h2>
+<p>Install <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> and Git first. Run these commands in a terminal. The repository includes the daily CSV.</p>
+<pre><code class="language-sh">git clone https://github.com/kens-04/weatherlens.git
+cd weatherlens
+uv sync --locked --python 3.12
+</code></pre>
+<h2 id="2-run-the-comparison">2. Run the comparison</h2>
+<p>Use the following code in a Python file in the project folder. It is also saved as <a href="https://github.com/kens-04/weatherlens/blob/main/site/tutorial.py">site/tutorial.py</a>. Run the saved copy with <code>uv run --locked python site/tutorial.py</code>.</p>
+<p>The first filter keeps the two cities. The loop changes only the cutoff. The last filter keeps June, July and August.</p>
+<pre><code class="language-python">import weatherlens as wl
+
+data = wl.load_weather_data(&quot;data/weather_2025.csv&quot;)
+pair = wl.filter_weather(data, cities=[&quot;Miami&quot;, &quot;Seattle&quot;])
+print(len(pair), &quot;city-days&quot;)
+
+for cutoff in [1, 5]:
+    print(f&quot;At least {cutoff} mm&quot;)
+    table = wl.wet_days(pair, threshold=cutoff)
+    print(table[[&quot;city&quot;, &quot;valid_days&quot;, &quot;wet_days&quot;, &quot;percent_wet&quot;]].round(1).to_string(index=False))
+
+summer = wl.filter_weather(pair, season=&quot;Summer&quot;)
+print(&quot;Summer, at least 1 mm&quot;)
+print(wl.wet_days(summer)[[&quot;city&quot;, &quot;valid_days&quot;, &quot;wet_days&quot;]].to_string(index=False))
+</code></pre>
+<h2 id="3-read-the-output">3. Read the output</h2>
+<p>The site build runs the code above. It produces this output.</p>
+<pre><code class="language-text">730 city-days
+At least 1 mm
+   city  valid_days  wet_days  percent_wet
+  Miami         365     160.0         43.8
+Seattle         365     148.0         40.5
+At least 5 mm
+   city  valid_days  wet_days  percent_wet
+  Miami         365      73.0         20.0
+Seattle         365      82.0         22.5
+Summer, at least 1 mm
+   city  valid_days  wet_days
+  Miami          92      60.0
+Seattle          92      12.0
+</code></pre>
+<p>Miami leads by 12 days at 1 mm. Seattle leads by 9 days at 5 mm. The number of valid days stays at 365, so a change in missing data cannot explain the switch.</p>
+<p>The summer result answers a different question. During the same 92 days, Miami had 60 wet days and Seattle had 12. In the <a href="app.html">app</a>, pick Summer and 1 mm to check it. Try Winter next and compare the counts.</p>
+<h2 id="4-make-a-graph">4. Make a graph</h2>
+<p>Run the following after the example in the same file. The chart will appear in your working folder.</p>
+<pre><code class="language-python">fig = wl.plot_precipitation(pair, threshold=5)
+fig.savefig(&quot;two_cities.png&quot;)
+</code></pre>
+<p>The left panel shows the total for all days. The right panel shows the share that reached 5 mm. See the <a href="reference.html">function guide</a> for other options.</p></main>
+<footer>Weather data by <a href="https://open-meteo.com/">Open-Meteo</a> / Copernicus ERA5
+ · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+ · <a href="https://github.com/kens-04/weatherlens">GitHub</a></footer>
+</body>
+</html>
